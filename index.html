@@ -1818,6 +1818,98 @@ const WALLET = [
 T.wallet = {fmt:'wallet',title:'Wallet Card Set',tag:'85.6 × 54 mm',ac:'#d62828',blurb:'Five credit-card-size cards, front and back, on one A4 sheet. Cut along the dashed lines.',
  groups:[['You',['cc','name','phone','addr','blood','allergies','conditions','nodo','donor','dob']],['Contacts (cards 2)',['c1n','c1r','c1p','c2n','c2r','c2p']],['Medicines & doctor (card 3)',['m1n','m1d','m2n','m2d','doc_n','doc_p']],['Health insurance (card 4)',['i_health_co','i_health_no','i_health_ph','i_health_exp','i_motor_co','i_motor_no','i_motor_ph','i_travel_co','i_travel_no','i_travel_ph']],['Lost card helplines (card 5)',[1,2,3,4].flatMap(i=>['b'+i+'n','b'+i+'p']).concat(['sim_co','sim_ph','imei'])]],
  render(v){ return SHEET('#d62828', `<div class="whd"><b>SOS wallet cards</b><span>Cut on the dashed lines · fold front|back or glue · laminate for best results</span></div>${WALLET.map(w=>`<div class="wrow">${w.front(v)}${w.back(v)}</div>`).join('')}<div style="width:171.2mm;margin-top:1.4mm;font-size:2.5mm;color:#5b6472;display:flex;justify-content:space-between"><span>Front | Back · credit-card size (ISO ID-1)</span><span>sosdocuments.website · SOS Kit</span></div>`,'wset'); }};
+/* ───────── MORE TEMPLATES ───────── */
+['ds_room','ds_shelter','ds_route','ds_auth','ds_meet','ds_out_n','ds_out_p','ds_radio'].forEach((k,i)=>def(k,['Safest room at home','Nearest shelter / high ground','Evacuation route','Disaster helpline (local authority)','Meeting place if separated (far)','Out-of-area contact – name','Out-of-area contact – phone','Alert source (radio / app)'][i],'', k==='ds_out_p'||k==='ds_auth'?'tel':'t'));
+['Earthquake','Flood','Cyclone / storm','Fire','Heatwave / cold wave','Landslide'].forEach((l,i)=>def('ds_r'+i,l+' risk in my area','','c'));
+def('dg_pm','Password manager'); def('dg_pm_who','Who has emergency access'); def('dg_2fa','Where are 2FA backup codes kept?'); def('dg_phone','Phone unlock help','e.g. Spouse knows the PIN'); def('dg_cloud','Cloud backup'); def('dg_trust','Trusted person'); 
+for(let i=1;i<=6;i++){ def('dg_a'+i,'Account / service '+i,'e.g. Gmail, bank app'); def('dg_r'+i,'Recovery email / phone '+i); }
+const NOM=[['bank','Bank accounts'],['fd','Fixed deposits'],['inv','Investments / mutual funds'],['pf','Provident fund / pension'],['loan','Loans & EMIs'],['card','Credit cards'],['prop','Property'],['lock','Bank locker']];
+NOM.forEach(([k,l])=>{ def('n_'+k+'_w',l+' – where / with whom'); def('n_'+k+'_n',l+' – nominee'); def('n_'+k+'_c',l+' – contact','','tel'); });
+def('n_law','Lawyer / accountant'); def('n_law_p','Lawyer phone','','tel'); def('n_will','Will kept at');
+['n','dob','h','w','hair','eyes','marks','blood','allergy','school','para','code'].forEach((k,i)=>def('ch_'+k,['Child’s name','Date of birth','Height','Weight','Hair','Eyes','Marks / glasses / clothes','Blood group','Allergies / medical','School & class','Parents’ phones','Family safe word'][i],'',k==='dob'?'d':'t'));
+def('ps_code','Family code word'); for(let i=1;i<=3;i++){ def('ps_t'+i+'n','Trusted person '+i+' – name'); def('ps_t'+i+'p','Phone','','tel'); def('ps_s'+i,'Safe place '+i,'e.g. Police station, 24h pharmacy'); }
+['age','wt','chip','vac','allergy','food','beh','evet','evet_p','care_n','care_p'].forEach((k,i)=>def('pt_'+k,['Pet’s age','Weight','Microchip no.','Vaccines (last given)','Allergies','Food & feeding','Behaviour notes (bites, fears)','24h emergency vet','Emergency vet phone','Emergency caretaker','Caretaker phone'][i],'',/_p$/.test(k)?'tel':'t'));
+for(let i=5;i<=8;i++){ def('m'+i+'n','Medicine '+i,'Name'); def('m'+i+'d','Dose '+i); }
+for(let i=1;i<=8;i++){ def('ms'+i+'p','Medicine '+i+' – for'); ['m','a','e','n'].forEach((s,j)=>def('ms'+i+s,'Medicine '+i+' – '+['morning','afternoon','evening','night'][j],'','c')); }
+
+/* 12 · DISASTER PLAN */
+T.disaster = {fmt:'a4',title:'Disaster Plan',tag:'Quake · flood · storm',ac:'#9a3412',blurb:'Know your risks, safe spots, shelter and the one contact outside your area.',
+ groups:[['You',['name','cc']],['Risks where I live',[0,1,2,3,4,5].map(i=>'ds_r'+i)],['Where to go',['ds_room','ds_shelter','ds_route','ds_meet']],['Alerts & contacts',['ds_auth','ds_radio','ds_out_n','ds_out_p']]],
+ render(v){ const n=numbersFor(v.cc); const risks=['Earthquake','Flood','Cyclone / storm','Fire','Heatwave / cold wave','Landslide'].map((l,i)=>`<div class="chk">${cb(v['ds_r'+i])}<span>${l}</span></div>`).join('');
+  const how=(t,pts)=>`<div class="box t"><div class="h2" style="margin-bottom:1.4mm">${t}</div>${pts.map(p=>`<div style="padding:.7mm 0;font-size:3.2mm">• ${p}</div>`).join('')}</div>`;
+  return SHEET('#9a3412', HD(v,'Quake · flood · storm','Disaster plan','Decide now, so no one has to decide in panic.')
+   + `<div class="g2"><div class="sec"><h2>Risks where I live</h2><div class="box"><div style="columns:2;column-gap:5mm">${risks}</div></div></div><div class="sec"><h2>Emergency number</h2><div class="box t" style="display:flex;justify-content:space-between;align-items:center;gap:3mm"><div><div class="cap">${esc(clean(n.hero.label))}</div><div style="font-weight:900;font-size:11mm;line-height:1">${NUMH(n.hero.number)}</div></div>${qr(n.hero.number,'width:19mm;height:19mm')}</div></div></div>`
+   + `<div class="sec"><h2>What to do</h2><div class="g3">${how('Earthquake',['Drop, cover, hold on','Stay away from glass, lifts','Outside: open ground','After: check gas, exit calmly'])}${how('Flood / storm',['Move to higher ground','Switch off power at the main','Never walk or drive through water','Keep radio / phone charged'])}${how('Fire / smoke',['Get low, get out, stay out','Feel doors before opening','Use stairs, never the lift','Call ' + em(n.fire.number)])}</div></div>`
+   + `<div class="sec"><h2>My family’s plan</h2><div class="g2"><div class="box t">${L('Safest room',v,'ds_room')}${L('Shelter / high ground',v,'ds_shelter')}${L('Evacuation route',v,'ds_route')}${L('Meet (if separated)',v,'ds_meet')}</div><div class="box t">${L('Helpline',v,'ds_auth')}${L('Alerts via',v,'ds_radio')}${L('Out-of-area contact',v,'ds_out_n')}${L('Their phone',v,'ds_out_p')}</div></div></div>`
+   + `<div class="alert"><b>Out-of-area contact:</b> local lines jam. Everyone texts one relative in another city, who passes on news.</div>` + NOTES('Local notes: shelters, hospitals, routes') + FT()); }};
+
+/* 13 · DIGITAL */
+T.digital = {fmt:'a4',title:'Digital Emergency Sheet',tag:'Phone · email · cloud',ac:'#4338ca',blurb:'Who can unlock your phone, email and cloud if you can’t — without writing any password.',
+ groups:[['You',['name']],['Access',['dg_phone','dg_pm','dg_pm_who','dg_2fa','dg_cloud','dg_trust']],['Key accounts',[1,2,3,4,5,6].flatMap(i=>['dg_a'+i,'dg_r'+i])]],
+ render(v){ const rows=[1,2,3,4,5,6].map(i=>`<tr><td><div>${val(v,'dg_a'+i)}</div></td><td><div>${val(v,'dg_r'+i)}</div></td><td style="width:20mm"></td></tr>`).join('');
+  return SHEET('#4338ca', HD(v,'Phone · email · cloud','Digital emergency','Make your digital life recoverable. Never write passwords.')
+   + `<div class="alert" style="--ac:#d62828"><b>Do not write</b> passwords, PINs or OTPs here. Write only where they are and who can get them.</div>`
+   + `<div class="sec"><h2>Access plan</h2><div class="box t" style="display:grid;grid-template-columns:1fr 1fr;gap:.6mm 5mm">${L('Phone unlock',v,'dg_phone')}${L('Password manager',v,'dg_pm')}${L('Emergency access',v,'dg_pm_who')}${L('2FA backup codes at',v,'dg_2fa')}${L('Cloud backup',v,'dg_cloud')}${L('Trusted person',v,'dg_trust')}</div></div>`
+   + `<div class="sec"><h2>Key accounts &amp; how to recover them</h2><table class="tb tall"><tr><th>Account / service</th><th>Recovery email / phone</th><th style="width:20mm">Shared</th></tr>${rows}</table></div>`
+   + `<div class="sec"><h2>Do this once</h2><div class="box" style="columns:2;column-gap:6mm"><div class="chk">${cb()}Turn on 2-step login for email &amp; bank</div><div class="chk">${cb()}Save backup codes on paper, in a safe place</div><div class="chk">${cb()}Add a recovery phone &amp; email</div><div class="chk">${cb()}Set “legacy / trusted contact” on Google &amp; Apple</div><div class="chk">${cb()}Back up photos to a second place</div><div class="chk">${cb()}Note which phone number is your OTP number</div></div></div>`
+   + NOTES('Devices & subscriptions to cancel') + FT()); }};
+
+/* 14 · IF SOMETHING HAPPENS TO ME */
+T.nominee = {fmt:'a4',title:'If Something Happens to Me',tag:'For your family',ac:'#a21caf',blurb:'Where accounts, investments and papers are, and who the nominees are — no account numbers.',
+ groups:[['You',['name']],...NOM.map(([k,l])=>[l,['n_'+k+'_w','n_'+k+'_n','n_'+k+'_c']]),['Legal',['n_law','n_law_p','n_will']]],
+ render(v){ const rows=NOM.map(([k,l])=>`<tr class="r"><td class="k">${l}</td><td><div>${val(v,'n_'+k+'_w')}</div></td><td><div>${val(v,'n_'+k+'_n')}</div></td><td><div>${val(v,'n_'+k+'_c')}</div></td></tr>`).join('');
+  return SHEET('#a21caf', HD(v,'For your family','If something happens','A map for the people who’ll need it.')
+   + `<div class="alert" style="--ac:#d62828"><b>No account numbers, PINs or passwords.</b> Write the bank or company, the branch and who to ask.</div>`
+   + `<div class="sec"><h2>What I have &amp; who is nominated</h2><table class="tb tall"><tr><th style="width:44mm">Item</th><th>Where / with whom</th><th style="width:42mm">Nominee</th><th style="width:34mm">Contact</th></tr>${rows}</table></div>`
+   + `<div class="g2"><div class="box t">${L('Lawyer / accountant',v,'n_law')}${L('Phone',v,'n_law_p')}</div><div class="box t">${L('Will kept at',v,'n_will')}</div></div>`
+   + `<div class="sec"><h2>First 3 calls for my family</h2><div class="steps" style="grid-template-columns:repeat(3,1fr)"><div><span class="badge">1</span><span><b>Doctor / hospital</b><small>Get the medical certificate.</small></span></div><div><span class="badge">2</span><span><b>Lawyer / accountant</b><small>Will, nominees, next steps.</small></span></div><div><span class="badge">3</span><span><b>Employer &amp; banks</b><small>Dues, claims, nominee forms.</small></span></div></div></div>`
+   + NOTES('Wishes & messages') + FT('Review once a year. Keep one copy with a person you trust.')); }};
+
+/* 15 · CHILD ID */
+T.childid = {fmt:'a4',title:'Child ID Sheet',tag:'Keep ready',ac:'#0369a1',blurb:'Photo, height, marks and contacts — what police and staff ask for first if a child is lost.',
+ groups:[['You',['name','cc']],['Child',['ch_n','ch_dob','ch_h','ch_w','ch_hair','ch_eyes','ch_marks','ch_blood','ch_allergy','ch_school']],['Contacts & safe word',['ch_para','c1n','c1p','c2n','c2p','ch_code']]],
+ render(v){ const n=numbersFor(v.cc);
+  return SHEET('#0369a1', HD(v,'Keep ready','Child ID sheet','Update the photo every 6 months.')
+   + `<div class="row" style="align-items:stretch"><div style="flex:none;width:54mm;height:68mm;border:.5mm dashed #8d97a6;border-radius:2mm;display:flex;align-items:center;justify-content:center;text-align:center;color:#8d97a6;font-size:3mm;padding:3mm">Paste a recent<br/>photo here</div><div class="box t" style="flex:1">${L('Name',v,'ch_n')}${L('Date of birth',v,'ch_dob')}${L('Height',v,'ch_h')}${L('Weight',v,'ch_w')}${L('Hair',v,'ch_hair')}${L('Eyes',v,'ch_eyes')}${L('Blood group',v,'ch_blood')}</div></div>`
+   + `<div class="g2"><div class="box">${L('Marks / glasses',v,'ch_marks','ml')}</div><div class="box">${L('Allergies / medical',v,'ch_allergy','ml')}</div></div>`
+   + `<div class="g2"><div class="box t">${L('School & class',v,'ch_school')}${L('Family safe word',v,'ch_code')}</div><div class="box t">${L('Parent 1',{x:[v.c1n,v.c1p].filter(Boolean).join(' · ')},'x')}${L('Parent 2',{x:[v.c2n,v.c2p].filter(Boolean).join(' · ')},'x')}</div></div>`
+   + `<div class="sec"><h2>If a child is lost</h2><div class="steps" style="grid-template-columns:repeat(3,1fr)"><div><span class="badge">1</span><span><b>Stay and search</b><small>Check the last place, tell staff and security at once.</small></span></div><div><span class="badge">2</span><span><b>Call</b><small>${em(n.police.number)} — give this sheet’s details and photo.</small></span></div><div><span class="badge">3</span><span><b>Share the photo</b><small>Family, school and neighbours, with the clothes worn.</small></span></div></div></div>`
+   + `<div class="sec"><h2>Teach your child</h2><div class="box" style="columns:2;column-gap:6mm"><div class="chk">${cb()}Their full name &amp; a parent’s phone</div><div class="chk">${cb()}Stay put and ask a uniformed person for help</div><div class="chk">${cb()}Our family safe word</div><div class="chk">${cb()}Never leave with anyone who doesn’t know it</div></div></div>`
+   + NOTES() + FT()); }};
+
+/* 16 · PERSONAL SAFETY PLAN */
+T.safety = {fmt:'a4',title:'Personal Safety Plan',tag:'Stay safe',ac:'#be123c',blurb:'Trusted people, code word, safe places and what to do if you feel unsafe.',
+ groups:[['You',['name','phone','cc']],['Trusted people',[1,2,3].flatMap(i=>['ps_t'+i+'n','ps_t'+i+'p'])],['Safe places & code word',['ps_s1','ps_s2','ps_s3','ps_code']]],
+ render(v){ const n=numbersFor(v.cc);
+  return SHEET('#be123c', HD(v,'Stay safe','Personal safety plan','Prepared in advance, used only if needed.')
+   + `<div class="big" style="padding:3mm 5mm"><div class="l"><div class="k">If you feel unsafe, call</div><div class="n" style="font-size:18mm">${NUMH(n.police.number)}</div><div class="d">${esc(n.police.desc||'Police')}</div></div>${qr(n.police.number,'width:26mm;height:26mm;padding:1.4mm;border-radius:2mm')}</div>`
+   + `<div class="sec"><h2>People I can call</h2><div class="g3">${[1,2,3].map(i=>`<div class="ct" style="flex-direction:column;align-items:stretch;gap:1mm"><span class="badge">${i}</span>${LC('Name',v,'ps_t'+i+'n')}${LC('Phone',v,'ps_t'+i+'p')}</div>`).join('')}</div></div>`
+   + `<div class="g2"><div class="sec"><h2>Safe places</h2><div class="box t">${L('1',v,'ps_s1')}${L('2',v,'ps_s2')}${L('3',v,'ps_s3')}</div></div><div class="sec"><h2>Code word</h2><div class="box t">${L('Family code word',v,'ps_code')}<div class="cap" style="margin-top:1mm">Text it and your contact will call or come at once.</div></div></div></div>`
+   + `<div class="sec"><h2>Everyday habits</h2><div class="box" style="columns:2;column-gap:6mm"><div class="chk">${cb()}Share live location on late trips</div><div class="chk">${cb()}Photo of the cab / plate to a contact</div><div class="chk">${cb()}Phone charged, power bank packed</div><div class="chk">${cb()}Emergency SOS shortcut set on phone</div><div class="chk">${cb()}Walk in lit, busy places</div><div class="chk">${cb()}Trust your instincts — leave early</div></div></div>`
+   + `<div class="sec"><h2>If you feel followed or threatened</h2><div class="steps" style="grid-template-columns:repeat(3,1fr)"><div><span class="badge">1</span><span><b>Move</b><small>To a shop, station or lit crowd.</small></span></div><div><span class="badge">2</span><span><b>Call</b><small>Police and a trusted person.</small></span></div><div><span class="badge">3</span><span><b>Be loud</b><small>Draw attention. Don’t go alone.</small></span></div></div></div>`
+   + NOTES() + FT()); }};
+
+/* 17 · PET */
+T.pet = {fmt:'a4',title:'Pet Emergency Sheet',tag:'For vets & sitters',ac:'#b45309',blurb:'Vet, medicines, microchip and caretaker — for the day you can’t be there.',
+ groups:[['You',['name','phone']],['Pet',['pet_n','pet_t','pt_age','pt_wt','pt_chip','pt_vac','pt_allergy','pt_food','pt_beh','pet_med']],['Vets & caretaker',['vet_n','vet_p','pt_evet','pt_evet_p','pt_care_n','pt_care_p']]],
+ render(v){ return SHEET('#b45309', HD(v,'For vets &amp; sitters','Pet emergency sheet','Everything someone else needs to care for your pet.')
+   + `<div class="row" style="align-items:stretch"><div style="flex:none;width:46mm;height:52mm;border:.5mm dashed #8d97a6;border-radius:2mm;display:flex;align-items:center;justify-content:center;text-align:center;color:#8d97a6;font-size:3mm;padding:3mm">Paste a pet<br/>photo here</div><div class="box t" style="flex:1">${L('Name',v,'pet_n')}${L('Type / breed',v,'pet_t')}${L('Age',v,'pt_age')}${L('Weight',v,'pt_wt')}${L('Microchip no.',v,'pt_chip')}${L('Vaccines',v,'pt_vac')}</div></div>`
+   + `<div class="alert" style="--ac:#d62828"><div class="ln ml"><span>Allergies</span><b>${val(v,'pt_allergy')}</b></div></div>`
+   + `<div class="g2"><div class="box">${L('Medicines',v,'pet_med','ml')}</div><div class="box">${L('Food &amp; feeding',v,'pt_food','ml')}</div></div>`
+   + `<div class="box">${L('Behaviour (bites, fears)',v,'pt_beh')}</div>`
+   + `<div class="sec"><h2>Call in this order</h2><div class="g3"><div class="ct" style="flex-direction:column;align-items:stretch;gap:1mm"><span class="badge">1</span>${LC('My vet',{x:[v.vet_n,v.vet_p].filter(Boolean).join(' · ')},'x')}</div><div class="ct" style="flex-direction:column;align-items:stretch;gap:1mm"><span class="badge">2</span>${LC('24h emergency vet',{x:[v.pt_evet,v.pt_evet_p].filter(Boolean).join(' · ')},'x')}</div><div class="ct" style="flex-direction:column;align-items:stretch;gap:1mm"><span class="badge">3</span>${LC('Caretaker',{x:[v.pt_care_n,v.pt_care_p].filter(Boolean).join(' · ')},'x')}</div></div></div>`
+   + `<div class="sec"><h2>Go to the vet now if</h2><div class="box t" style="columns:2;column-gap:6mm"><div class="chk">${cb()}Trouble breathing, blue or pale gums</div><div class="chk">${cb()}Swallowed something toxic (chocolate, grapes…)</div><div class="chk">${cb()}Bloated, retching, no stool</div><div class="chk">${cb()}Seizure, collapse, heavy bleeding</div><div class="chk">${cb()}Heatstroke: heavy panting, drooling</div><div class="chk">${cb()}Hit by a vehicle, even if walking</div></div></div>` + NOTES() + FT()); }};
+
+/* 18 · MEDICATION SCHEDULE */
+T.meds = {fmt:'a4',title:'Medication Schedule',tag:'Daily & weekly',ac:'#0d9488',blurb:'Every medicine, dose and time of day, with a weekly tick grid.',
+ groups:[['You',['name','doc_n','doc_p']],...[1,2,3,4,5,6,7,8].map(i=>['Medicine '+i,['m'+i+'n','m'+i+'d','ms'+i+'p','ms'+i+'m','ms'+i+'a','ms'+i+'e','ms'+i+'n']])],
+ render(v){ const rows=[1,2,3,4,5,6,7,8].map(i=>`<tr><td><div>${val(v,'m'+i+'n')}</div></td><td style="width:22mm"><div>${val(v,'m'+i+'d')}</div></td>${['m','a','e','n'].map(s=>`<td style="width:13mm;text-align:center;vertical-align:middle">${cb(v['ms'+i+s])}</td>`).join('')}<td><div>${val(v,'ms'+i+'p')}</div></td></tr>`).join('');
+  const grid=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<th style="text-align:center">${d}</th>`).join('');
+  const wk=['Morning','Afternoon','Evening','Night'].map(s=>`<tr><td class="k" style="width:28mm">${s}</td>${[1,2,3,4,5,6,7].map(()=>`<td style="text-align:center;vertical-align:middle">${cb()}</td>`).join('')}</tr>`).join('');
+  return SHEET('#0d9488', HD(v,'Daily &amp; weekly','Medication schedule','Print one a month. Tick as you go.')
+   + `<div class="sec"><h2>My medicines</h2><table class="tb tall"><tr><th>Medicine</th><th>Dose</th><th style="text-align:center">AM</th><th style="text-align:center">Noon</th><th style="text-align:center">Eve</th><th style="text-align:center">Night</th><th>For</th></tr>${rows}</table></div>`
+   + `<div class="sec"><h2>This week</h2><table class="tb"><tr><th>&nbsp;</th>${grid}</tr>${wk}</table></div>`
+   + `<div class="g2"><div class="box t">${L('Doctor',v,'doc_n')}${L('Phone',v,'doc_p')}</div><div class="box t"><div class="cap">Refill by</div><div class="ln"><b></b></div></div></div>` + NOTES('Side effects, questions for the doctor') + FT()); }};
 /* ───────── CALENDARS ───────── */
 const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD = ['S','M','T','W','T','F','S'], WDL=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1848,7 +1940,7 @@ T.calmonth = {fmt:'cal',title:'Fridge Month Planner',tag:'Landscape A4',ac:'#142
    + FT('Stick it on the fridge · numbers: ' + esc(n.hero.number) + ' · Never write PINs or passwords here.'),'land'); }};
 
 /* ───────── ORDER & UI ───────── */
-const ORDER = {a4:['numbers','ice','medical','insurance','docs','home','gobag','lost','travel','care','vehicle'], wallet:['wallet'], cal:['calyear','calmonth']};
+const ORDER = {a4:['numbers','ice','medical','insurance','docs','home','gobag','lost','travel','care','vehicle','disaster','digital','nominee','childid','safety','pet','meds'], wallet:['wallet'], cal:['calyear','calmonth']};
 const LEAD = {a4:'One page each, designed for A4. Tap a template to fill it in, or print it blank and write by hand.',
   wallet:'Credit-card size (85.6 × 54 mm). All five fit on one A4 sheet — cut along the dashed lines.',
   cal:'Print a full-year wall calendar or a fridge month planner, with SOS numbers and your key dates.'};
