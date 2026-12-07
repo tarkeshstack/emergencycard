@@ -133,6 +133,12 @@ footer a{color:inherit}
   #printRoot .sheet{break-after:page;page-break-after:always;transform:none!important;position:relative!important;margin:0}
   #printRoot .sheet:last-child{break-after:auto;page-break-after:auto}
   #printRoot .sheet.land{page:land}
+  #printRoot .pgw{break-after:page;page-break-after:always}
+  #printRoot .pgw:last-child{break-after:auto;page-break-after:auto}
+  #printRoot .pgw.a5{page:a5}#printRoot .pgw.a5l{page:a5l}
+  #printRoot .pgw .sheet{page:auto!important;break-after:auto!important}
+  @page a5{size:A5 portrait;margin:0}
+  @page a5l{size:A5 landscape;margin:0}
   @page{size:A4 portrait;margin:0}
   @page land{size:A4 landscape;margin:0}
 }
@@ -170,6 +176,9 @@ footer a{color:inherit}
 
 .cacts{display:flex;gap:6px;padding:0 10px 10px}.cb1{flex:1;font-weight:800;font-size:12px;line-height:1;font-family:inherit;white-space:nowrap;padding:8px 4px;border:2px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}.cb1:hover{background:var(--ink);color:#fff}
 .eb{flex-wrap:wrap}@media(max-width:700px){#eBlankPng{display:none}}
+
+.szs{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}.szs .szl{padding:0 10px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}.szs button{border:0;border-left:2px solid var(--ink);background:#fff;padding:9px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink)}.szs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.szn{font-size:13px;color:var(--mut);margin:8px 0 14px;min-height:16px}.head .szs{margin-top:2px}.eb .szs button{padding:7px 9px;font-size:12px}.eb .szs .szl{display:none}
 
 </style>
 <style id="sheetcss">
@@ -283,6 +292,8 @@ footer a{color:inherit}
   <section class="head">
     <h1>For your <em>emergencies</em></h1>
     <p>Download a template, or type in and print.</p>
+    <div class="szs" role="group" aria-label="Page size"><span class="szl">Size</span><button data-sz="a4">A4</button><button data-sz="a5">A5 notebook</button><button data-sz="card">Wallet card</button></div>
+    <div class="szn"></div>
     <button class="btn p" id="heroPrint">Print / Save all as PDF</button>
   </section>
   <div class="grid" id="gallery"></div>
@@ -294,6 +305,7 @@ footer a{color:inherit}
   <div class="eb">
     <button class="btn" id="eBack">← All templates</button>
     <h2 id="eTitle"></h2>
+    <div class="szs" role="group" aria-label="Page size"><span class="szl">Size</span><button data-sz="a4">A4</button><button data-sz="a5">A5 notebook</button><button data-sz="card">Wallet card</button></div>
     <button class="btn" id="eClear">Clear</button>
     <button class="btn" id="eBlank">Blank template</button>
     <button class="btn" id="eBlankPng">Blank PNG</button>
@@ -1951,7 +1963,24 @@ const LEAD = {a4:'One page each, designed for A4. Tap a template to fill it in, 
   cal:'Print a full-year wall calendar or a fridge month planner, with SOS numbers and your key dates.'};
 let fmt='a4', cur=null, rafId=0;
 const getV = blank => blank ? Object.assign({_blank:1}, Object.fromEntries(KEEP.map(k=>[k,V[k]]))) : Object.assign({}, V);
-const size = id => { const t=T[id]; if(t.fmt==='wallet') return [210,296.6]; const land = id==='calmonth'; return land?[297,209.6]:[210,296.6]; };
+let SZ='a4'; try{ SZ=localStorage.getItem('soskit_sz')||'a4'; if(!['a4','a5','card'].includes(SZ)) SZ='a4'; }catch(e){}
+const SZN={a4:'A4',a5:'A5',card:'Wallet card'};
+const eff = id => { const t=T[id]; if(id==='wallet') return 'a4'; if(SZ==='card' && t.fmt==='cal') return 'a4'; return SZ; };
+const K5=Math.SQRT1_2;
+function cardRows(id){ return [...new Set(T[id].groups.flatMap(g=>g[1]))].filter(k=>FLD[k] && !['c','cc'].includes(FLD[k][2]) && k!=='name' && k!=='cc').slice(0,11); }
+function cardSheet(id,v){ const t=T[id], ks=cardRows(id), ac=t.ac, lab=k=>String(FLD[k][0]).replace(/\s*[–(].*$/,'').slice(0,26);
+  const rw=k=>R(esc(lab(k)), FLD[k][2]==='d'&&v[k]?fdate(v[k]):v[k]);
+  const front=`<div class="wc f" style="--ac:${ac}"><div style="display:flex;justify-content:space-between;align-items:center;gap:2mm"><span class="t">${esc(t.title)}</span></div>${R('Name',v.name)}${ks.slice(0,5).map(rw).join('')}</div>`;
+  const back=`<div class="wc b" style="--ac:${ac}"><div class="t" style="color:${ac}">${esc(t.title)} · more</div>${ks.slice(5,11).map(rw).join('')}${R('Notes','')}</div>`;
+  return SHEET(ac, `<div class="whd"><b>Wallet cards</b><span>${esc(t.title)} · 5 per sheet · cut on dashed lines · fold front|back</span></div>${[0,1,2,3,4].map(()=>`<div class="wrow">${front}${back}</div>`).join('')}<div style="width:171.2mm;margin-top:1.4mm;font-size:2.5mm;color:#5b6472;display:flex;justify-content:space-between"><span>Front | Back · credit-card size (85.6 × 54 mm)</span><span>sosdocuments.website · SOS Kit</span></div>`,'wset'); }
+const base = id => { const t=T[id]; if(t.fmt==='wallet') return [210,296.6]; return id==='calmonth'?[297,209.6]:[210,296.6]; };
+const size = id => { const b=base(id); return eff(id)==='a5' ? [b[0]*K5,b[1]*K5] : b; };
+function renderDoc(id,v){ const e=eff(id);
+  if(e==='card') return cardSheet(id,v);
+  const h=T[id].render(v); if(e!=='a5') return h;
+  const [w,hh]=base(id), land=w>250;
+  return `<div class="pgw ${land?'a5l':'a5'}" style="width:${w*K5}mm;height:${hh*K5}mm;overflow:hidden;position:relative"><div style="width:${w}mm;height:${hh}mm;transform:scale(${K5});transform-origin:0 0">${h}</div></div>`; }
+const size_old = id => { const t=T[id]; if(t.fmt==='wallet') return [210,296.6]; const land = id==='calmonth'; return land?[297,209.6]:[210,296.6]; };
 function mount(host, html, wmm, hmm, availW, maxH){
   const W=wmm*PX, H=hmm*PX; let s=availW/W; if(maxH) s=Math.min(s,maxH/H);
   host.innerHTML=`<div class="sb" style="width:${W*s}px;height:${H*s}px;position:relative;overflow:hidden;flex:none"><div class="pv" style="width:${W}px;height:${H}px;transform:scale(${s})">${html}</div></div>`;
@@ -1962,7 +1991,7 @@ function renderGallery(){
   [...ORDER.a4,'wallet','calyear','calmonth'].forEach(id=>{
     const t=T[id], [w,h]=size(id), c=document.createElement('div'); c.className='card'; c.dataset.open=id;
     c.innerHTML=`<div class="thumb${w>250?' wl':''}"><div class="host"></div></div><div class="nm">${t.title}</div><div class="cacts"><button class="cb1" data-blank="${id}">Blank PDF</button><button class="cb1" data-png="${id}">Blank PNG</button></div>`;
-    g.appendChild(c); mount(c.querySelector('.host'), t.render(getV(true)), w, h, c.clientWidth-20);
+    g.appendChild(c); mount(c.querySelector('.host'), renderDoc(id,getV(true)), w, h, c.clientWidth-20);
   });
 }
 function fieldHTML(k){
@@ -1988,15 +2017,15 @@ function openEditor(id, focusGroup){
 function closeEditor(fromPop){ $('#editor').classList.remove('open'); $('#pvPanel').classList.remove('open'); $('#pvThumb').classList.add('hide'); document.body.style.overflow=''; cur=null; if(!fromPop && /^#doc-/.test(location.hash)){ try{history.back();}catch(e){} } renderGallery(); }
 function drawStage(){
   if(!cur) return; const [w,h]=size(cur), st=$('#stage'); const avail=Math.max(260,st.clientWidth-(innerWidth<900?20:40));
-  mount($('#fit'), T[cur].render(getV(false)), w, h, Math.min(avail, w*PX*1.25));
+  mount($('#fit'), renderDoc(cur,getV(false)), w, h, Math.min(avail, w*PX*1.25));
 }
-function drawThumb(){ if(!cur) return; const [w,h]=size(cur); const tw = w>250 ? (innerWidth<900?118:150) : (innerWidth<900?84:108); mount($('#thHost'), T[cur].render(getV(false)), w, h, tw); }
+function drawThumb(){ if(!cur) return; const [w,h]=size(cur); const tw = w>250 ? (innerWidth<900?118:150) : (innerWidth<900?84:108); mount($('#thHost'), renderDoc(cur,getV(false)), w, h, tw); }
 function schedule(){ cancelAnimationFrame(rafId); rafId=requestAnimationFrame(()=>{ drawThumb(); if($('#pvPanel').classList.contains('open')) drawStage(); }); }
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600); }
 
 /* ───────── print & download ───────── */
 function printList(ids, blank){
-  const v=getV(blank); $('#printRoot').innerHTML = ids.map(id=>T[id].render(v)).join('');
+  const v=getV(blank); $('#printRoot').innerHTML = ids.map(id=>renderDoc(id,v)).join('');
   track('print_click',{ids:ids.length>1?'kit':ids[0],blank:!!blank});
   setTimeout(()=>window.print(),120);
 }
@@ -2005,7 +2034,7 @@ async function downloadPNG(id,blank){
   const [w,h]=size(id), W=Math.round(w*PX), H=Math.round(h*PX), S=3;
   const wrap=document.createElement('div'); wrap.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
   const st=document.createElement('style'); st.textContent=document.getElementById('sheetcss').textContent; wrap.appendChild(st);
-  const holder=document.createElement('div'); holder.innerHTML=T[id].render(getV(!!blank)); wrap.appendChild(holder.firstElementChild);
+  const holder=document.createElement('div'); holder.innerHTML=renderDoc(id,getV(!!blank)); wrap.appendChild(holder.firstElementChild);
   const xml=new XMLSerializer().serializeToString(wrap);
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W*S}" height="${H*S}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
   const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
@@ -2013,8 +2042,8 @@ async function downloadPNG(id,blank){
     const img=new Image(); await new Promise((ok,no)=>{ img.onload=ok; img.onerror=no; img.src=url; });
     const cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S; const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0,cv.width,cv.height);
     const blob=await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'));
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='sos-kit-'+id+'.png'; a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
-    track('download_png',{id}); toast('Downloaded sos-kit-'+id+'.png');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='sos-kit-'+id+'-'+eff(id)+'.png'; a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+    track('download_png',{id}); toast('Downloaded '+a.download);
   }catch(e){ toast('PNG not supported in this browser — use Print / Save PDF'); }
 }
 
@@ -2023,6 +2052,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-blank]'); if(b){ printList([b.dataset.blank],true); return; }
   const pn=e.target.closest('[data-png]'); if(pn){ downloadPNG(pn.dataset.png,true); return; }
   const o=e.target.closest('[data-open]'); if(o){ openEditor(o.dataset.open, o.dataset.g!==undefined?+o.dataset.g:undefined); return; }
+  const zb=e.target.closest('[data-sz]'); if(zb){ setSZ(zb.dataset.sz); return; }
   const tab=e.target.closest('.tab'); if(tab){ fmt=tab.dataset.f; renderGallery(); return; }
 });
 $('#form').addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k) return; V[k]= e.target.type==='checkbox' ? (e.target.checked?'1':'') : e.target.value; if(k==='cc'||k==='name'){ syncSetup(); } save(); schedule(); });
@@ -2036,6 +2066,8 @@ addEventListener('popstate',()=>{ if($('#editor').classList.contains('open') && 
 addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#editor').classList.contains('open')) closeEditor(); });
 let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(cur){ drawThumb(); if($('#pvPanel').classList.contains('open')) drawStage(); } else renderGallery(); },150); });
 function syncSetup(){}
+function setSZ(z){ SZ=z; try{localStorage.setItem('soskit_sz',z);}catch(e){} document.querySelectorAll('[data-sz]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sz===z?'true':'false')); document.querySelectorAll('.szn').forEach(n=>n.textContent=z==='card'?'Calendars and the wallet set keep their own size.':z==='a5'?'A5 = notebook size. Same page, scaled to fit.':'Standard A4 pages.'); if(cur){ drawThumb(); if($('#pvPanel').classList.contains('open')) drawStage(); } else renderGallery(); track('set_size',{size:z}); }
+document.querySelectorAll('[data-sz]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sz===SZ?'true':'false')); document.querySelectorAll('.szn').forEach(n=>n.textContent=SZ==='card'?'Calendars and the wallet set keep their own size.':SZ==='a5'?'A5 = notebook size. Same page, scaled to fit.':'Standard A4 pages.');
 syncSetup(); renderGallery();
 if(/^#doc-/.test(location.hash)){ const id=location.hash.slice(5); if(T[id]) openEditor(id); }
 
