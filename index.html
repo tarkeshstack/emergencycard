@@ -168,6 +168,9 @@ footer a{color:inherit}
 #pvPanel.open{transform:none;opacity:1}
 @media (max-width:900px){#pvThumb{right:10px;bottom:12px}}
 
+.cacts{display:flex;gap:6px;padding:0 10px 10px}.cb1{flex:1;font-weight:800;font-size:12px;line-height:1;font-family:inherit;white-space:nowrap;padding:8px 4px;border:2px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}.cb1:hover{background:var(--ink);color:#fff}
+.eb{flex-wrap:wrap}@media(max-width:700px){#eBlankPng{display:none}}
+
 </style>
 <style id="sheetcss">
 .sheet{--ac:#d62828;--ink:#14161c;--mut:#5b6472;--tint:color-mix(in srgb,var(--ac) 10%,#fff);--tint2:color-mix(in srgb,var(--ac) 18%,#fff);
@@ -292,6 +295,8 @@ footer a{color:inherit}
     <button class="btn" id="eBack">← All templates</button>
     <h2 id="eTitle"></h2>
     <button class="btn" id="eClear">Clear</button>
+    <button class="btn" id="eBlank">Blank template</button>
+    <button class="btn" id="eBlankPng">Blank PNG</button>
     <button class="btn d" id="ePng">Download PNG</button>
     <button class="btn p" id="ePrint">Print / Save PDF</button>
   </div>
@@ -1956,7 +1961,7 @@ function renderGallery(){
   const g=$('#gallery'); g.innerHTML='';
   [...ORDER.a4,'wallet','calyear','calmonth'].forEach(id=>{
     const t=T[id], [w,h]=size(id), c=document.createElement('div'); c.className='card'; c.dataset.open=id;
-    c.innerHTML=`<div class="thumb${w>250?' wl':''}"><div class="host"></div></div><div class="nm">${t.title}</div>`;
+    c.innerHTML=`<div class="thumb${w>250?' wl':''}"><div class="host"></div></div><div class="nm">${t.title}</div><div class="cacts"><button class="cb1" data-blank="${id}">Blank PDF</button><button class="cb1" data-png="${id}">Blank PNG</button></div>`;
     g.appendChild(c); mount(c.querySelector('.host'), t.render(getV(true)), w, h, c.clientWidth-20);
   });
 }
@@ -2015,16 +2020,16 @@ async function downloadPNG(id,blank){
 
 /* ───────── wiring ───────── */
 document.addEventListener('click',e=>{
-  const o=e.target.closest('[data-open]'); if(o){ openEditor(o.dataset.open, o.dataset.g!==undefined?+o.dataset.g:undefined); return; }
   const b=e.target.closest('[data-blank]'); if(b){ printList([b.dataset.blank],true); return; }
   const pn=e.target.closest('[data-png]'); if(pn){ downloadPNG(pn.dataset.png,true); return; }
+  const o=e.target.closest('[data-open]'); if(o){ openEditor(o.dataset.open, o.dataset.g!==undefined?+o.dataset.g:undefined); return; }
   const tab=e.target.closest('.tab'); if(tab){ fmt=tab.dataset.f; renderGallery(); return; }
 });
 $('#form').addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k) return; V[k]= e.target.type==='checkbox' ? (e.target.checked?'1':'') : e.target.value; if(k==='cc'||k==='name'){ syncSetup(); } save(); schedule(); });
 $('#form').addEventListener('change',e=>{ const k=e.target.dataset.k; if(!k) return; V[k]= e.target.type==='checkbox' ? (e.target.checked?'1':'') : e.target.value; save(); schedule(); });
 const pvToggle=open=>{ const p=$('#pvPanel'); p.classList.toggle('open',open); $('#pvThumb').classList.toggle('hide',open); if(open) drawStage(); else drawThumb(); };
 $('#pvThumb').onclick=()=>pvToggle(true); $('#pvX').onclick=()=>pvToggle(false);
-$('#eBack').onclick=()=>closeEditor(); $('#ePrint').onclick=()=>printList([cur],false); $('#ePng').onclick=()=>downloadPNG(cur);
+$('#eBack').onclick=()=>closeEditor(); $('#ePrint').onclick=()=>printList([cur],false); $('#ePng').onclick=()=>downloadPNG(cur); $('#eBlank').onclick=()=>printList([cur],true); $('#eBlankPng').onclick=()=>downloadPNG(cur,true);
 $('#eClear').onclick=()=>{ if(!confirm('Clear everything you typed on this template? (Shared details like name and phone are cleared too.)')) return; T[cur].groups.forEach(([,ks])=>ks.forEach(k=>{ if(!KEEP.includes(k)) delete V[k]; })); save(); const pvo=$('#pvPanel').classList.contains('open'); openEditor(cur); if(pvo){ pvToggle(true); } };
 $('#heroPrint').onclick=()=>printList([...ORDER.a4,'wallet','calyear','calmonth'],true);
 addEventListener('popstate',()=>{ if($('#editor').classList.contains('open') && !/^#doc-/.test(location.hash)) closeEditor(true); });
