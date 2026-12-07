@@ -1600,8 +1600,8 @@ const track = (n,p) => { try{ gtag('event',n,p||{}); }catch(e){} };
 /* ───────── state ───────── */
 const KEEP = ['cc','tcc','cal_year','cal_start','cal_month'];
 let V = {};
-try { V = JSON.parse(localStorage.getItem('soskit_v1')||'{}') || {}; } catch(e){ V = {}; }
-const save = () => { try{ localStorage.setItem('soskit_v1', JSON.stringify(V)); }catch(e){} };
+try { V = JSON.parse(localStorage.getItem('soskit_v2')||'{}') || {}; } catch(e){ V = {}; }
+const save = () => { try{ localStorage.setItem('soskit_v2', JSON.stringify(V)); }catch(e){} };
 (function defaults(){
   if(V.cc && !CD[V.cc]) V.cc='';
   if(V.cc===undefined) V.cc='';
@@ -1656,9 +1656,9 @@ const cb = on => `<i class="cb${on?' on':''}"></i>`;
 /* ───────── A4 templates ───────── */
 const T = {};  // id → {fmt,title,tag,ac,blurb,groups,render}
 const FLD = {};  // key → [label, placeholder, type, options]
-const def = (k,l,ph,t,o) => FLD[k]=[l,ph||'',t||'t',o];
+const def = (k,l,ph,t,o) => FLD[k]=[l,t==='tel'?'Phone number':(ph||''),t||'t',o];
 def('name','Your full name','e.g. Asha Rao'); def('phone','Your phone','+91 98765 43210','tel');
-def('addr','Home address','Flat, street, area, city, PIN','a'); def('landmark','Nearby landmark','Opposite City Hospital');
+def('addr','Home address','Flat, street, area, city','a'); def('landmark','Nearby landmark','Opposite City Hospital');
 def('hosp','Nearest hospital','Name'); def('hosp_ph','Hospital phone','','tel'); def('pstn','Nearest police station','Name'); def('pstn_ph','Police station phone','','tel');
 def('dob','Date of birth','','d'); 
 def('blood','Blood group','','s',['','A+','A-','B+','B-','AB+','AB-','O+','O-','Unknown']);
