@@ -293,6 +293,19 @@ footer a{color:inherit}
 .wc .cc b{font-size:2.8mm;line-height:1.15;min-height:3mm;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;word-break:break-word}.wc .cc.w b{-webkit-line-clamp:1}
 .wc .cc.ck{flex-direction:row;justify-content:flex-start;align-items:center;gap:1.2mm;border-bottom:.22mm solid color-mix(in srgb,currentColor 25%,transparent)}.wc .cc.ck span{font-size:2.5mm;line-height:1.1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
+.bk .pn{position:absolute;right:4mm;bottom:2.4mm;font:700 2.6mm/1 Inter,system-ui,sans-serif;color:#5b6472;background:#fff;padding:.4mm 1.4mm;border-radius:1mm}
+.bkc{height:100%;display:flex;flex-direction:column;padding:16mm 14mm 12mm;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+.bkc1{display:flex;align-items:center;gap:3mm;margin-bottom:22mm}.bkc1 i{font-style:normal;font-weight:900;font-size:9mm;background:#fff;color:#d62828;padding:1.5mm 4mm;border-radius:2.5mm;transform:rotate(-4deg)}.bkc1 span{font-weight:900;font-size:9mm}
+.bkc h1{font-size:15mm;line-height:.98;margin:0 0 8mm;font-weight:900;letter-spacing:-.4mm}.bkc p{font-size:5mm;line-height:1.35;margin:0;opacity:.92}
+.bkc2{margin-top:auto;display:grid;gap:5mm}.bkc2 div{font-weight:800;font-size:3.4mm;text-transform:uppercase;letter-spacing:.3mm;display:flex;align-items:flex-end;gap:3mm}.bkc2 u{flex:1;border-bottom:.5mm solid #fff;height:5mm}
+.bkc3{margin-top:8mm;font-size:3mm;opacity:.85;font-weight:600}
+.bkp{height:100%;box-sizing:border-box;padding:14mm 12mm 12mm;font-family:Inter,system-ui,sans-serif;color:#14161b;display:flex;flex-direction:column}
+.bkp h2{margin:0 0 7mm;font-size:8.5mm;font-weight:900;letter-spacing:-.2mm;border-bottom:.8mm solid #14161b;padding-bottom:3mm}
+.bks{display:flex;gap:4mm;margin-bottom:5.2mm;align-items:flex-start}.bks b{flex:none;width:8mm;height:8mm;border-radius:50%;background:#d62828;color:#fff;display:flex;align-items:center;justify-content:center;font-size:4mm}.bks div{display:flex;flex-direction:column;gap:.8mm}.bks strong{font-size:4.4mm}.bks span{font-size:3.4mm;line-height:1.35;color:#3a4150}
+.bkn{margin-top:auto;border:.4mm dashed #9aa3b2;border-radius:2mm;padding:3mm;font-size:3.2mm;color:#3a4150}
+.bkt{display:flex;align-items:baseline;gap:2.4mm;height:7.7mm;font-size:3.9mm;font-weight:600}.bkt em{flex:none;width:3mm;height:3mm;border-radius:50%;align-self:center}.bkt i{flex:1;border-bottom:.3mm dotted #9aa3b2;transform:translateY(-1mm)}.bkt b{font-weight:800}
+.bkr{flex:1;background:repeating-linear-gradient(to bottom,transparent 0,transparent 7.2mm,#c9ced8 7.2mm,#c9ced8 7.5mm)}
+
 </style>
 </head>
 <body>
@@ -304,7 +317,8 @@ footer a{color:inherit}
     <p>Download a template, or type in and print.</p>
     <div class="szs" role="group" aria-label="Page size"><span class="szl">Size</span><button data-sz="a5">A5 notebook</button><button data-sz="card">Wallet card</button></div>
     <div class="szn"></div>
-    <button class="btn p" id="heroPrint">Print / Save all as PDF</button>
+    <button class="btn p" id="heroBook">Print as a book (A5, 24 pages)</button>
+    <button class="btn" id="heroPrint">Print / Save all as PDF</button>
   </section>
   <div class="grid" id="gallery"></div>
   <footer>Emergency numbers are compiled from public sources — please verify for your area. Everything you type stays in your browser. · <a href="https://sosdocuments.website/">sosdocuments.website</a></footer>
@@ -2058,6 +2072,27 @@ function schedule(){ cancelAnimationFrame(rafId); rafId=requestAnimationFrame(()
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600); }
 
 /* ───────── print & download ───────── */
+
+/* ───────── book (A5, blank, bound-ready) ───────── */
+const PGW=(inner,n,bg)=>`<div class="pgw a5 bk" style="width:148.5mm;height:209.7mm;overflow:hidden;position:relative;${bg||''}">${inner}${n?`<div class="pn">${n}</div>`:''}</div>`;
+function bookPages(v){
+  const o=SZ; SZ='a5';
+  try{
+    const docs=[...ORDER.a4,'calyear','calmonth'], P=[], first=4;
+    const cover=`<div class="bkc"><div class="bkc1"><i>SOS</i><span>Kit</span></div><h1>My Emergency<br>Book</h1><p>Everything your family needs,<br>in one place.</p><div class="bkc2"><div>Name<u></u></div><div>Year<u></u></div></div><div class="bkc3">sosdocuments.website · free to print</div></div>`;
+    const how=`<div class="bkp"><h2>How to use this book</h2>${[['Fill it in pencil','Use a pencil so you can update it. Take your time: one page a day is enough.'],['Skip what does not apply','Leave pages blank if they do not fit your life. Cross them out.'],['Never write passwords','Write where things are kept, not the secret itself.'],['Tell your family where it is','The book only helps if someone else can find it in a hurry.'],['Check it twice a year','Pick two dates (for example 1 January and 1 July) and update changed numbers.'],['Keep a copy','Photograph the filled pages and keep them in your go-bag and with someone you trust.']].map((x,i)=>`<div class="bks"><b>${i+1}</b><div><strong>${x[0]}</strong><span>${x[1]}</span></div></div>`).join('')}<div class="bkn">Cut the wallet cards from the “Wallet card” option on the website to carry the most important details with you.</div></div>`;
+    const toc=`<div class="bkp"><h2>Contents</h2>${docs.map((id,i)=>`<div class="bkt"><em style="background:${T[id].ac}"></em><span>${esc(T[id].title)}</span><i></i><b>${first+i}</b></div>`).join('')}<div class="bkt"><em style="background:#5b6472"></em><span>Notes</span><i></i><b>${first+docs.length}</b></div></div>`;
+    P.push(PGW(cover,0,'background:#d62828;color:#fff')); P.push(PGW(how,2)); P.push(PGW(toc,3));
+    docs.forEach((id,i)=>{
+      const h=T[id].render(v), [w,hh]=id==='calmonth'?[297,209.6]:[210,296.6];
+      if(id==='calmonth') P.push(PGW(`<div style="position:absolute;left:0;top:0;width:297mm;height:209.6mm;transform-origin:0 0;transform:translate(148.5mm,0) rotate(90deg) scale(0.7061)">${h}</div>`,first+i));
+      else P.push(PGW(`<div style="width:${w}mm;height:${hh}mm;transform:scale(${K5});transform-origin:0 0">${h}</div>`,first+i));
+    });
+    P.push(PGW(`<div class="bkp"><h2>Notes</h2><div class="bkr"></div></div>`,first+docs.length));
+    return P;
+  } finally { SZ=o; }
+}
+function printBook(){ $('#printRoot').innerHTML=bookPages(getV(true)).join(''); track('print_book',{}); setTimeout(()=>window.print(),150); }
 function printList(ids, blank){
   const v=getV(blank); $('#printRoot').innerHTML = ids.map(id=>renderDoc(id,v)).join('');
   track('print_click',{ids:ids.length>1?'kit':ids[0],blank:!!blank});
@@ -2095,6 +2130,7 @@ const pvToggle=open=>{ const p=$('#pvPanel'); p.classList.toggle('open',open); $
 $('#pvThumb').onclick=()=>pvToggle(true); $('#pvX').onclick=()=>pvToggle(false);
 $('#eBack').onclick=()=>closeEditor(); $('#ePrint').onclick=()=>printList([cur],false); $('#ePng').onclick=()=>downloadPNG(cur);
 $('#eClear').onclick=()=>{ if(!confirm('Clear everything you typed on this template? (Shared details like name and phone are cleared too.)')) return; T[cur].groups.forEach(([,ks])=>ks.forEach(k=>{ if(!KEEP.includes(k)) delete V[k]; })); save(); const pvo=$('#pvPanel').classList.contains('open'); openEditor(cur); if(pvo){ pvToggle(true); } };
+$('#heroBook').onclick=printBook;
 $('#heroPrint').onclick=()=>printList([...ORDER.a4,'wallet','calyear','calmonth'],true);
 addEventListener('popstate',()=>{ if($('#editor').classList.contains('open') && !/^#doc-/.test(location.hash)) closeEditor(true); });
 addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#editor').classList.contains('open')) closeEditor(); });
